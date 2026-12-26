@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="violet" data-wallpaper="aurora">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0d0916">
+  <title>AKs World — Private Space</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=2">
+</head>
+<body>
+  <!-- Ambient Background Layers -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <canvas id="particleCanvas"></canvas>
+  </div>
+
+  <!-- ================= LOGIN / WELCOME SCREEN ================= -->
+  <main id="loginScreen" class="login-screen" aria-label="Sign in to AKs World">
+    <div class="login-shell">
+      <div class="brand-hero">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          </svg>
+        </div>
+        <h1 class="brand-title">AKs World</h1>
+        <p class="brand-tagline">Just us two. One quiet little private corner of the internet.</p>
+
+        <div class="feature-pills" aria-hidden="true">
+          <span class="pill">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            Private Chat
+          </span>
+
+        </div>
+      </div>
+
+      <section class="login-card glass">
+        <div class="login-card-header">
+          <h2>Welcome Back</h2>
+          <p>Enter your private room</p>
+        </div>
+
+        <form id="loginForm" novalidate>
+          <div class="field">
+            <label for="emailInput">Email</label>
+            <div class="input-wrap">
+              <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="2" y="4" width="20" height="16" rx="3"/>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+              </svg>
+              <input id="emailInput" type="email" autocomplete="email" placeholder="you@gmail.com">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="passwordInput">Password</label>
+            <div class="input-wrap">
+              <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="3" y="11" width="18" height="11" rx="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+              <input id="passwordInput" type="password" autocomplete="current-password" placeholder="••••••••">
+              <button type="button" id="togglePasswordBtn" class="icon-inline-btn" aria-label="Show password">
+                <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+                <svg class="eye-closed hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/>
+                  <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/>
+                  <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/>
+                  <line x1="2" y1="2" x2="22" y2="22"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="login-row">
+            <label class="checkbox-label">
+              <input id="rememberInput" type="checkbox" checked>
+              <span class="custom-check" aria-hidden="true"></span>
+              Keep me signed in
+            </label>
+          </div>
+
+          <button type="submit" id="loginBtn" class="btn btn-primary btn-block">
+            <span>Enter AKs World</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+            </svg>
+          </button>
+
+          <p id="loginError" class="login-note hidden" role="alert"></p>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <!-- ================= MAIN APPLICATION SHELL ================= -->
+  <div id="appShell" class="app-shell hidden" aria-label="AKs World Chat Application">
+    <!-- Left Sidebar (Desktop) / Slide-over Drawer (Mobile) -->
+    <aside id="sidebar" class="sidebar glass" aria-label="Space navigation">
+      <div class="sidebar-header">
+        <div class="brand-compact">
+          <div class="brand-mark-sm" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title-sm">AKs World</div>
+            <div class="brand-sub-sm">Private Space</div>
+          </div>
+        </div>
+        <button id="closeSidebarBtn" class="icon-btn mobile-only" aria-label="Close sidebar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Partner Profile Card -->
+      <div class="couple-card">
+        <div class="avatar-pair">
+          <div class="avatar avatar-me" id="sidebarMyAvatar">A</div>
+          <div class="avatar-heart" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          </div>
+          <div class="avatar avatar-partner" id="sidebarPartnerAvatar">K</div>
+        </div>
+        <div class="couple-names" id="sidebarCoupleNames">A &amp; K</div>
+        <div class="days-counter" id="daysCounterBadge">Together forever</div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="side-nav" aria-label="Views">
+        <button class="nav-item active" data-view="chat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>Messages</span>
+          <span class="nav-badge" id="navMessageCount">0</span>
+        </button>
+
+        <button class="nav-item" data-view="pinned">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+          <span>Pinned Notes</span>
+          <span class="nav-badge" id="navPinnedCount">0</span>
+        </button>
+        <button class="nav-item" data-view="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+
+
+      <div class="sidebar-footer">
+        <button type="button" id="logoutBtn" class="btn btn-ghost btn-block">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span>Lock &amp; Sign Out</span>
+        </button>
+      </div>
+    </aside>
+    <div id="sidebarBackdrop" class="sidebar-backdrop hidden"></div>
+
+    <!-- Main Workspace Area -->
+    <div class="workspace">
+      <!-- Top Bar -->
+      <header class="topbar glass">
+        <div class="topbar-left">
+          <button id="openSidebarBtn" class="icon-btn mobile-only" aria-label="Open menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div class="partner-header">
+            <div class="avatar avatar-partner avatar-sm">
+              <span id="headerPartnerInitial">K</span>
+
+            </div>
+            <div class="partner-meta">
+              <h2 id="headerTitle">K</h2>
+              <p id="headerStatus" class="status-text">Private room</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button id="notifToggleBtn" class="icon-btn" title="Notifications On" aria-label="Toggle notifications" aria-pressed="true">
+            <svg class="bell-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+            <svg class="bell-off hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+          </button>
+          <button id="searchToggleBtn" class="icon-btn" title="Search messages (/)" aria-label="Search messages">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          </button>
+
+          <button id="quickSettingsBtn" class="icon-btn mobile-only" title="Settings" aria-label="Settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Search Bar (collapsible) -->
+      <div id="searchBar" class="search-bar hidden">
+        <div class="search-input-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="searchInput" type="search" placeholder="Search messages...">
+          <span id="searchCount" class="search-count"></span>
+        </div>
+        <button id="closeSearchBtn" class="icon-btn" aria-label="Close search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Pinned Banner Strip (when a message is pinned) -->
+      <div id="pinnedStrip" class="pinned-strip hidden">
+        <button id="pinnedStripJumpBtn" class="pinned-strip-content">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+          <span id="pinnedStripText">Pinned message</span>
+        </button>
+        <button id="pinnedStripViewAll" class="link-btn">View all</button>
+      </div>
+
+      <!-- VIEW: CHAT -->
+      <section id="viewChat" class="view active" aria-label="Messages">
+
+
+        <div id="messagesList" class="messages-list" role="log" aria-live="polite"></div>
+
+
+
+        <!-- Scroll to Bottom Button -->
+        <button id="scrollBottomBtn" class="scroll-bottom-btn hidden" aria-label="Jump to latest message">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+
+        <!-- Composer Area -->
+        <div class="composer-shell">
+          <!-- Reply Preview Bar -->
+          <div id="replyBar" class="reply-bar hidden">
+            <div class="reply-bar-accent"></div>
+            <div class="reply-bar-body">
+              <strong id="replyBarAuthor">Replying to</strong>
+              <span id="replyBarText"></span>
+            </div>
+            <button id="cancelReplyBtn" class="icon-btn icon-btn-sm" aria-label="Cancel reply">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+          </div>
+
+
+
+          <!-- Standard Composer Bar -->
+          <form id="composerForm" class="composer-bar glass">
+
+
+            <button type="button" id="emojiBtn" class="icon-btn" title="Add emoji" aria-label="Add emoji">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+            </button>
+
+            <textarea id="msgInput" rows="1" placeholder="Write something sweet..." aria-label="Message input"></textarea>
+
+
+
+            <button type="submit" id="sendBtn" class="send-btn" title="Send message" aria-label="Send message">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+            </button>
+          </form>
+
+          <!-- Emoji Picker Popover -->
+          <div id="emojiPicker" class="emoji-picker glass hidden" role="dialog" aria-label="Emoji picker">
+            
+            <div class="emoji-grid" id="emojiGrid"></div>
+          </div>
+        </div>
+      </section>
+
+
+
+      <!-- VIEW: PINNED NOTES -->
+      <section id="viewPinned" class="view view-padded hidden" aria-label="Pinned notes">
+        <div class="view-header">
+          <div>
+            <h3>Pinned Notes</h3>
+            <p>Favorite messages and little promises saved forever.</p>
+          </div>
+        </div>
+        <div id="pinnedList" class="pinned-list"></div>
+      </section>
+
+      <!-- VIEW: SETTINGS -->
+      <section id="viewSettings" class="view view-padded hidden" aria-label="Settings">
+        <div class="view-header">
+          <div>
+            <h3>Room Settings</h3>
+            <p>Personalize your private space, theme, and chat data.</p>
+          </div>
+        </div>
+
+        <div class="settings-grid">
+          <div class="settings-card glass">
+            <h4>Profile</h4>
+            <div class="field">
+              <label for="settingMyName">Your Name</label>
+              <input id="settingMyName" type="text" maxlength="24" placeholder="A">
+            </div>
+
+            <button type="button" id="saveProfileBtn" class="btn btn-primary btn-sm">Save Profile</button>
+          </div>
+
+          <div class="settings-card glass">
+            <h4>Theme &amp; Atmosphere</h4>
+            <label class="setting-label">Color Theme</label>
+            <div class="theme-picker">
+              <button type="button" class="theme-swatch active" data-theme-choice="violet">
+                <span class="swatch-circle swatch-violet"></span>
+                Midnight Violet
+              </button>
+              <button type="button" class="theme-swatch" data-theme-choice="rose">
+                <span class="swatch-circle swatch-rose"></span>
+                Rose Dusk
+              </button>
+              <button type="button" class="theme-swatch" data-theme-choice="obsidian">
+                <span class="swatch-circle swatch-obsidian"></span>
+                Aurora Dark
+              </button>
+            </div>
+
+            <label class="setting-label" style="margin-top:16px;">Background Style</label>
+            <div class="wallpaper-picker">
+              <button type="button" class="wp-chip active" data-wp-choice="aurora">Soft Aurora</button>
+              <button type="button" class="wp-chip" data-wp-choice="stars">Starlight</button>
+              <button type="button" class="wp-chip" data-wp-choice="minimal">Minimal</button>
+            </div>
+          </div>
+
+          <div class="settings-card glass">
+            <h4>Preferences</h4>
+            <label class="toggle-row">
+              <div>
+                <strong>Notifications</strong>
+                <span>Browser notification when a new message arrives.</span>
+              </div>
+              <input type="checkbox" id="settingNotifications" checked>
+              <span class="switch-ui" aria-hidden="true"></span>
+            </label>
+          </div>
+
+          <div class="settings-card glass">
+            <h4>Data &amp; Backup</h4>
+            <p class="settings-desc">Download your conversation history.</p>
+            <div class="settings-btn-group">
+              <button type="button" id="exportTxtBtn" class="btn btn-soft btn-sm">Export Readable (.txt)</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="bottom-nav glass mobile-only" aria-label="Mobile navigation">
+      <button class="bottom-nav-item active" data-view="chat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span>Chat</span>
+      </button>
+
+      <button class="bottom-nav-item" data-view="pinned">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+        <span>Pinned</span>
+      </button>
+      <button class="bottom-nav-item" data-view="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Settings</span>
+      </button>
+    </nav>
+  </div>
+
+
+
+  <!-- ================= TOAST CONTAINER ================= -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="app.js?v=2"></script>
+</body>
+</html>
